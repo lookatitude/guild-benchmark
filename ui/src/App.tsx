@@ -3,6 +3,7 @@ import DashboardPage from "./routes/DashboardPage";
 import RunsListPage from "./routes/RunsListPage";
 import RunDetailPage from "./routes/RunDetailPage";
 import ProjectRunDetailPage from "./routes/ProjectRunDetailPage";
+import WorkflowInspectorPage from "./routes/WorkflowInspectorPage";
 import RunLineagePage from "./routes/RunLineagePage";
 import ComparePage from "./routes/ComparePage";
 import TriggerPanelPage from "./routes/TriggerPanelPage";
@@ -95,6 +96,7 @@ export default function App() {
           <Route path="/runs" element={<RunsListPage />} />
           <Route path="/runs/:run_id" element={<RunDetailPage />} />
           <Route path="/project-runs/:run_id" element={<ProjectRunDetailPage />} />
+          <Route path="/project-runs/:run_id/workflow" element={<WorkflowInspectorPage />} />
           <Route path="/project-runs/:run_id/lineage" element={<RunLineagePage />} />
           <Route path="/compare" element={<ComparePage />} />
           <Route path="/cases" element={<TriggerPanelPage />} />
