@@ -140,8 +140,10 @@ export function publish(event, repository, directory) {
   let release = releases.find((item) => item.tag_name === tag);
   if (!existing && release && release.target_commitish !== sha) fail('Existing draft release targets another commit');
   if (!release) {
-    gh('release', 'create', tag, '--repo', repository, '--target', sha, '--title', tag, '--notes-file', notes, '--draft');
-    release = json(gh('api', `repos/${repository}/releases/tags/${tag}`));
+    // TRAP: GET releases/tags/<tag> never returns a draft (404), so take the
+    // release object from the create call instead of looking it up.
+    release = json(gh('api', '--method', 'POST', `repos/${repository}/releases`, '-f', `tag_name=${tag}`,
+      '-f', `target_commitish=${sha}`, '-f', `name=${tag}`, '-F', `body=@${notes}`, '-F', 'draft=true'));
   }
   const files = readdirSync(directory).filter((file) => file.endsWith('.tar.gz') || ['candidate.json', 'SHA256SUMS'].includes(file));
   for (const file of files) {
