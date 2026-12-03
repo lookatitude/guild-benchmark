@@ -2,11 +2,13 @@
 # so tests get TMPDIR=$RUNNER_TEMP.
 name: ci
 
+# TRAP: `main` is deliberately absent. A next -> main PR is not re-tested;
+# branch-policy requires the green push build of the exact next commit.
 on:
   pull_request:
-    branches: [next, main]
+    branches: [next]
   push:
-    branches: [next, main]
+    branches: [next]
   workflow_dispatch:
 
 permissions:
