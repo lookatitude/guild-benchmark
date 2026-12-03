@@ -159,14 +159,15 @@ test('a new stable release is uploaded as a draft before publication', () => {
   fakeGh({
     [`api --method GET repos/${repository}/git/matching-refs/tags/v1.1.0`]: [],
     [`api --paginate --slurp repos/${repository}/releases?per_page=100`]: [[]],
-    [`release create v1.1.0 --repo ${repository} --target ${e.pull_request.merge_commit_sha} --title v1.1.0 --notes-file ${notes} --draft`]: '',
-    [`api repos/${repository}/releases/tags/v1.1.0`]: { target_commitish: e.pull_request.merge_commit_sha, draft: true, assets: [] },
+    [`api --method POST repos/${repository}/releases -f tag_name=v1.1.0 -f target_commitish=${e.pull_request.merge_commit_sha} -f name=v1.1.0 -F body=@${notes} -F draft=true`]: { tag_name: 'v1.1.0', target_commitish: e.pull_request.merge_commit_sha, draft: true, assets: [] },
     [`release upload v1.1.0 ${join(directory, 'release/source.tar.gz')} --repo ${repository}`]: '',
     [`release edit v1.1.0 --repo ${repository} --draft=false --latest=true`]: '',
   });
   assert.equal(publish(e, repository, 'release'), 'v1.1.0');
   const calls = readFileSync('gh-calls.log', 'utf8');
   assert.ok(calls.indexOf('release upload') < calls.indexOf('release edit'));
+  // A draft is invisible to the tag lookup; the first publish must not depend on it.
+  assert.doesNotMatch(calls, /releases\/tags\//);
 });
 test('publication refuses to replace an existing asset with different bytes', () => {
   const e = promotion(); mkdirSync('release'); writeFileSync('release/source.tar.gz', 'new payload');
